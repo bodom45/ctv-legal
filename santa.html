@@ -52,7 +52,7 @@ h3{font-size:19px;font-weight:700}
 .hero{padding-block:32px 72px}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:center}
 .bar{height:4px;width:120px;background:var(--grad);border-radius:2px;margin:0 0 26px}
-h1{font-size:clamp(40px,7.4vw,84px);font-weight:900;font-stretch:125%;line-height:.96;letter-spacing:-.02em}
+h1{font-size:clamp(38px,6.4vw,72px);font-weight:900;font-stretch:125%;line-height:.96;letter-spacing:-.02em}
 h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p.sub{font-size:19px;color:var(--text);max-width:46ch;margin:24px 0 0}
 .facts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 30px;padding:0;list-style:none}
@@ -98,9 +98,10 @@ h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;back
 .book{background:var(--raised);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,36px);margin-top:32px;display:flex;flex-direction:column;gap:30px}
 .step-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
 .days{display:flex;flex-wrap:wrap;gap:10px}
-.day{background:var(--ink);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 16px;cursor:pointer;text-align:left;font:inherit;min-width:118px}
+.day{background:var(--ink);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 16px;cursor:pointer;text-align:left;font:inherit;min-width:150px;flex:1 1 150px}
 .day b{display:block;font:700 17px/1.2 var(--display);color:var(--white)}
-.day span{font-size:13px;color:var(--muted)}
+.day span{display:block;font-size:13px;color:var(--muted)}
+.day .who{color:var(--mint);font-weight:600;margin:2px 0}
 .day[aria-pressed="true"],.slot[aria-pressed="true"],.opt[aria-pressed="true"]{border-color:transparent;background:linear-gradient(var(--raised-2),var(--raised-2)) padding-box,var(--grad) border-box}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .slot{background:var(--ink);border:1px solid var(--line);color:var(--white);border-radius:10px;padding:11px 6px;cursor:pointer;font:600 14px/1 var(--body);font-variant-numeric:tabular-nums}
@@ -155,8 +156,8 @@ footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--mute
   <div class="inner hero-grid">
     <div>
       <div class="bar"></div>
-      <h1 id="headline">Santa photos. <em>Plus a 15-second reel.</em></h1>
-      <p class="sub" id="subline">Meet Santa at the gallery and leave with photos and a short video with music, shot and edited by a film crew and ready to post.</p>
+      <h1 id="headline">Black Santa. Latino Santa. <em>Photos + a 15-second reel.</em></h1>
+      <p class="sub" id="subline">Two Santas, on different days. Pick yours, meet him at the gallery, and leave with photos and a short video with music, shot and edited by a film crew. Santa Latino habla español.</p>
       <ul class="facts" id="facts"></ul>
       <div class="cta-row">
         <a class="btn" href="#book">Book a time</a>
@@ -198,7 +199,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--mute
   <div class="inner">
     <span class="label">Booking</span>
     <h2>Book your time with Santa</h2>
-    <p class="lede">Each family gets a private 10-minute session. Pick a day and a time and it is held for you.</p>
+    <p class="lede">Each family gets a private 10-minute session. Pick your Santa's day and a time and it is held for you.</p>
     <div class="note" id="preview-note" hidden>Preview mode: bookings made here are not saved yet.</div>
 
     <form class="book" id="book-form" novalidate>
@@ -243,6 +244,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--mute
       <div class="big" id="t-when"></div>
       <dl>
         <dt>Name</dt><dd id="t-name"></dd>
+        <dt>Santa</dt><dd id="t-santa"></dd>
         <dt>Package</dt><dd id="t-pkg"></dd>
         <dt>Where</dt><dd id="t-where"></dd>
       </dl>
@@ -296,7 +298,9 @@ const CONFIG = {
   examples: [],
 
   // Used only in preview mode. Live days and times come from the database.
-  preview: { days: ["2026-12-12", "2026-12-13", "2026-12-19", "2026-12-20"], startHour: 12, endHour: 16, slotMinutes: 10 }
+  preview: { days: [
+    { date: "2026-12-12", santa: "Black Santa" }, { date: "2026-12-13", santa: "Latino Santa" },
+    { date: "2026-12-19", santa: "Black Santa" }, { date: "2026-12-20", santa: "Latino Santa" } ], startHour: 12, endHour: 16, slotMinutes: 10 }
 };
 /* -------------------------------------------------------------------------- */
 
@@ -326,12 +330,12 @@ function previewTaken() { try { return JSON.parse(localStorage.getItem("santa-pr
 async function loadSlots() {
   if (live) {
     const rows = await rpc("santa_list_slots");
-    slots = rows.map(r => ({ iso: r.slot_start, date: new Date(r.slot_start), taken: r.taken }));
+    slots = rows.map(r => ({ iso: r.slot_start, date: new Date(r.slot_start), taken: r.taken, santa: r.santa }));
   } else {
     const p = CONFIG.preview, taken = previewTaken(); slots = [];
     for (const d of p.days) for (let m = p.startHour * 60; m < p.endHour * 60; m += p.slotMinutes) {
-      const date = new Date(d + "T" + String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0") + ":00");
-      if (date > new Date()) slots.push({ iso: date.toISOString(), date, taken: taken.includes(date.toISOString()) });
+      const date = new Date(d.date + "T" + String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0") + ":00");
+      if (date > new Date()) slots.push({ iso: date.toISOString(), date, taken: taken.includes(date.toISOString()), santa: d.santa });
     }
   }
 }
@@ -391,7 +395,7 @@ function renderBooking() {
   for (const d of days) {
     const list = slots.filter(s => dayKey(s) === d), open = list.filter(s => !s.taken).length;
     const b = el("button", "day"); b.type = "button"; b.setAttribute("aria-pressed", String(d === state.day));
-    b.append(el("b", null, fmtDow.format(list[0].date)), el("span", null, fmtDate.format(list[0].date) + " · " + (open ? open + " open" : "full")));
+    b.append(el("b", null, fmtDow.format(list[0].date) + ", " + fmtDate.format(list[0].date)), el("span", "who", list[0].santa), el("span", null, open ? open + " open" : "full"));
     b.addEventListener("click", () => { state.day = d; state.slot = null; renderBooking(); });
     daysEl.append(b);
   }
@@ -414,7 +418,7 @@ function renderBooking() {
   }
   const s = slots.find(x => x.iso === state.slot), p = CONFIG.packages.find(x => x.id === state.pkg);
   const sum = $("sum-text"); sum.replaceChildren();
-  if (s) { sum.append(el("b", null, whenText(s.date)), document.createTextNode(" · " + p.name + " · $" + p.price)); }
+  if (s) { sum.append(el("b", null, whenText(s.date)), document.createTextNode(" · " + s.santa + " · " + p.name + " · $" + p.price)); }
   else sum.textContent = "Pick a day and a time to continue.";
   $("submit").disabled = !s;
 }
@@ -450,10 +454,11 @@ function showTicket(slot, pkg, name) {
   $("book-form").hidden = true; $("ticket").hidden = false;
   $("t-when").textContent = whenText(slot.date);
   $("t-name").textContent = name;
+  $("t-santa").textContent = slot.santa;
   $("t-pkg").textContent = pkg.name + " · $" + pkg.price;
   $("t-where").textContent = CONFIG.venue.address ? CONFIG.venue.name + ", " + CONFIG.venue.address : CONFIG.venue.name;
   const link = CONFIG.payLinks[pkg.id];
-  if (link && /^https:\/\//.test(link)) { $("t-pay").textContent = "Pay now to lock in your time."; $("t-paylink").href = link; $("t-paylink").hidden = false; }
+  if (link && /^https:\/\//.test(link)) { $("t-pay").textContent = "Pay $" + pkg.price + " now to skip checkout, or pay at your session by card or cash."; $("t-paylink").href = link; $("t-paylink").hidden = false; }
   else $("t-pay").textContent = "Pay $" + pkg.price + " at your session. We take card and cash.";
   $("ticket").scrollIntoView({ block: "center" });
 }

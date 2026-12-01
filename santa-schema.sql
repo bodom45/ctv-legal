@@ -3,7 +3,8 @@
 -- and the public key can only call the two functions below.
 
 create table public.santa_slots (
-  slot_start timestamptz primary key
+  slot_start timestamptz primary key,
+  santa      text not null          -- which Santa is working that time
 );
 
 create table public.santa_bookings (
@@ -25,11 +26,12 @@ alter table public.santa_bookings enable row level security;
 
 -- Open and taken times, future only. Returns no customer details.
 create function public.santa_list_slots()
-returns table (slot_start timestamptz, taken boolean)
+returns table (slot_start timestamptz, taken boolean, santa text)
 language sql stable security definer set search_path = ''
 as $$
   select s.slot_start,
-         exists (select 1 from public.santa_bookings b where b.slot_start = s.slot_start)
+         exists (select 1 from public.santa_bookings b where b.slot_start = s.slot_start),
+         s.santa
   from public.santa_slots s
   where s.slot_start > now()
   order by s.slot_start;
@@ -75,9 +77,10 @@ revoke all on function public.santa_book(timestamptz, text, text, text, text, in
 grant execute on function public.santa_list_slots() to anon, authenticated;
 grant execute on function public.santa_book(timestamptz, text, text, text, text, int, boolean, text) to anon, authenticated;
 
--- Session times: 10-minute slots, noon to 4pm, on four weekend days.
--- Change the time zone, dates or hours here before running.
-insert into public.santa_slots (slot_start)
-select (d::date + t)::timestamp at time zone 'America/Chicago'
-from unnest(array['2026-12-12','2026-12-13','2026-12-19','2026-12-20']) as d,
+-- Session times: 10-minute slots, noon to 4pm Central, Saturdays with Black Santa and Sundays with Latino Santa.
+-- Change the dates, Santa or hours here before running.
+insert into public.santa_slots (slot_start, santa)
+select (d.day::date + t)::timestamp at time zone 'America/Chicago', d.santa
+from (values ('2026-12-12','Black Santa'), ('2026-12-13','Latino Santa'),
+             ('2026-12-19','Black Santa'), ('2026-12-20','Latino Santa')) as d(day, santa),
      generate_series(interval '12 hours', interval '15 hours 50 minutes', interval '10 minutes') as t;
