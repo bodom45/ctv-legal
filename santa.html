@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Santa Sessions — Creative Music Television</title>
 <meta name="description" content="Santa photos and a 15-second reel, shot by a film crew. Book a time, skip the line.">
+<meta property="og:title" content="Santa Sessions: Black Santa and Latino Santa">
+<meta property="og:description" content="Santa photos and a 15-second reel, shot by a film crew. Book a time, skip the line.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0B0B0E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0B0E'/%3E%3Cpath d='M16 5l9 17H7z' fill='%23F26B41'/%3E%3Ccircle cx='16' cy='5' r='3' fill='%23fff'/%3E%3Crect x='6' y='21' width='20' height='5' rx='2.5' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Inter:wght@400;500;600&display=swap">
@@ -38,6 +43,7 @@ h3{font-size:19px;font-weight:700}
 .lede{color:var(--muted);max-width:60ch;margin:12px 0 0}
 .label{font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 
+.label{display:block;margin-bottom:12px}
 /* top bar */
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:20px}
 .brand{font:800 13px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none}
@@ -49,14 +55,31 @@ h3{font-size:19px;font-weight:700}
 .btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
 
 /* hero */
-.hero{padding-block:32px 72px}
+.hero{padding-block:32px 72px;position:relative;overflow:hidden}
+.hero .inner{position:relative}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+.sched{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:28px 0 30px;max-width:520px}
+.sched a{display:block;text-decoration:none;background:var(--raised);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;color:var(--text)}
+.sched a:hover{border-color:var(--muted)}
+.sched b{display:block;font:800 19px/1.2 var(--display);color:var(--white)}
+.sched span{display:block;font-size:14px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.sched .go{color:var(--mint);font-weight:600;margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:32px 0 0;padding:0;list-style:none;counter-reset:step}
+.steps li{counter-increment:step;border-top:2px solid var(--line);padding-top:18px}
+.steps li::before{content:"0" counter(step);font:600 12px/1 var(--mono);color:var(--mint);letter-spacing:.08em}
+.steps h3{margin-top:10px}
+.steps p{margin:8px 0 0;color:var(--muted)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;align-items:center;justify-content:space-between;gap:12px;
+  background:rgba(11,11,14,.94);border-top:1px solid var(--line);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dock span{font-size:14px;color:var(--text)}
+.dock.off{display:none!important}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:center}
 .bar{height:4px;width:120px;background:var(--grad);border-radius:2px;margin:0 0 26px}
 h1{font-size:clamp(38px,6.4vw,72px);font-weight:900;font-stretch:125%;line-height:.96;letter-spacing:-.02em}
-h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nb{white-space:nowrap}
+h1 em{font-style:normal;display:block;font-size:.62em;line-height:1.05;margin-top:.28em;letter-spacing:-.01em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p.sub{font-size:19px;color:var(--text);max-width:46ch;margin:24px 0 0}
-.facts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 30px;padding:0;list-style:none}
-.facts li{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--text)}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
 .cta-row span{color:var(--muted);font-size:14px}
 
@@ -140,7 +163,11 @@ footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--mute
   .fields{grid-template-columns:1fr}
   .band{padding-block:48px}
   .sum .btn{width:100%}
+  .steps{grid-template-columns:1fr}
+  .dock{display:flex}
+  footer{padding-bottom:104px}
 }
+@media (max-width:440px){.sched{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.rec i{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -153,15 +180,16 @@ footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--mute
 
 <main>
 <section class="hero">
+  <canvas id="snow" aria-hidden="true"></canvas>
   <div class="inner hero-grid">
     <div>
       <div class="bar"></div>
-      <h1 id="headline">Black Santa. Latino Santa. <em>Photos + a 15-second reel.</em></h1>
+      <h1 id="headline">Black Santa.<br>Latino Santa.<br><em>Photos + a <span class="nb">15-second</span> reel.</em></h1>
       <p class="sub" id="subline">Two Santas, on different days. Pick yours, meet him at the gallery, and leave with photos and a short video with music, shot and edited by a film crew. Santa Latino habla español.</p>
-      <ul class="facts" id="facts"></ul>
+      <div class="sched" id="sched"></div>
       <div class="cta-row">
         <a class="btn" href="#book">Book a time</a>
-        <span>10-minute private sessions. No line.</span>
+        <span id="from">10-minute private sessions. No line.</span>
       </div>
     </div>
     <div class="finder" id="finder" aria-label="What goes in the 15-second reel">
@@ -184,6 +212,18 @@ footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--mute
     <span class="label">Packages</span>
     <h2>Pick what you take home</h2>
     <div class="pk-grid" id="pk-grid"></div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="inner">
+    <span class="label">How it works</span>
+    <h2>Ten minutes at the gallery, a reel by tomorrow</h2>
+    <ol class="steps">
+      <li><h3>Book your time</h3><p>Pick your Santa's day and a 10-minute time. It is yours alone, so there is no line to stand in.</p></li>
+      <li><h3>Meet Santa on set</h3><p>Lights, cameras and a real crew. We shoot your photos and film the moments for your reel.</p></li>
+      <li><h3>Get it in your inbox</h3><p>Edited photos and your reel with music arrive by email within 24 hours, ready to post.</p></li>
+    </ol>
   </div>
 </section>
 
@@ -274,6 +314,8 @@ footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--mute
   We use your booking details only to run your session and deliver your photos and reel.</div>
 </footer>
 
+<div class="dock" id="dock"><span id="dock-text">Santa Sessions</span><a class="btn small" href="#book">Book a time</a></div>
+
 <script>
 /* ---------- Everything you would normally change lives in CONFIG ---------- */
 const CONFIG = {
@@ -309,6 +351,7 @@ const live = !!(CONFIG.supabaseUrl && CONFIG.supabaseKey);
 const tz = live ? CONFIG.timeZone : undefined;   // preview times are built in the browser's own zone
 const fmtKey  = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" });
 const fmtDow  = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "long" });
+const fmtDowShort = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short" });
 const fmtDate = new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "short", day: "numeric" });
 const fmtTime = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" });
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -350,12 +393,23 @@ async function book(payload) {
 /* ----- render ----- */
 const dayKey = s => fmtKey.format(s.date);
 function renderStatic() {
-  const days = [...new Set(slots.map(dayKey))];
-  const first = slots[0], last = slots[slots.length - 1];
-  const facts = $("facts"); facts.replaceChildren();
-  if (first) facts.append(el("li", null, days.length + (days.length === 1 ? " day" : " days") + ": " + fmtDate.format(first.date) + (days.length > 1 ? " to " + fmtDate.format(last.date) : "")));
-  facts.append(el("li", null, "At " + CONFIG.venue.name));
-  facts.append(el("li", null, "From $" + Math.min(...CONFIG.packages.map(p => p.price))));
+  const from = "From $" + Math.min(...CONFIG.packages.map(p => p.price));
+  $("from").textContent = from + " per family. 10-minute private sessions, no line.";
+  $("dock-text").textContent = from + " · Photos + reel";
+  const sched = $("sched"); sched.replaceChildren();
+  const step = slots.length > 1 ? slots[1].date - slots[0].date : 6e5;
+  for (const who of [...new Set(slots.map(s => s.santa))]) {
+    const mine = slots.filter(s => s.santa === who), dayKeys = [...new Set(mine.map(dayKey))];
+    const dayList = dayKeys.map(k => mine.find(s => dayKey(s) === k));
+    const firstDay = mine.filter(s => dayKey(s) === dayKeys[0]);
+    const a = el("a"); a.href = "#book";
+    a.append(el("b", null, who),
+      el("span", null, dayList.map(s => fmtDowShort.format(s.date) + " " + fmtDate.format(s.date)).join(" · ")),
+      el("span", null, fmtTime.format(firstDay[0].date) + " to " + fmtTime.format(new Date(+firstDay[firstDay.length - 1].date + step))),
+      el("span", "go", mine.some(s => !s.taken) ? "See open times" : "Fully booked"));
+    a.addEventListener("click", () => { state.day = (mine.find(s => !s.taken) ? dayKey(mine.find(s => !s.taken)) : dayKeys[0]); state.slot = null; renderBooking(); });
+    sched.append(a);
+  }
 
   const grid = $("pk-grid"); grid.replaceChildren();
   for (const p of CONFIG.packages) {
@@ -462,6 +516,26 @@ function showTicket(slot, pkg, name) {
   else $("t-pay").textContent = "Pay $" + pkg.price + " at your session. We take card and cash.";
   $("ticket").scrollIntoView({ block: "center" });
 }
+
+/* ----- hero snow and mobile book bar ----- */
+(() => {
+  const c = $("snow"), x = c.getContext("2d");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let w, h, flakes = [];
+  const size = () => { w = c.width = c.offsetWidth; h = c.height = c.offsetHeight; };
+  size(); addEventListener("resize", size);
+  for (let i = 0; i < 70; i++) flakes.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, v: .0006 + Math.random() * .0012, d: Math.random() * 6.28 });
+  (function tick(t) {
+    x.clearRect(0, 0, w, h); x.fillStyle = "#fff";
+    for (const f of flakes) {
+      f.y += f.v; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+      x.globalAlpha = .25 + f.r / 4;
+      x.beginPath(); x.arc((f.x + Math.sin(t / 2400 + f.d) * .012) * w, f.y * h, f.r, 0, 6.28); x.fill();
+    }
+    requestAnimationFrame(tick);
+  })(0);
+})();
+if ("IntersectionObserver" in window) new IntersectionObserver(es => $("dock").classList.toggle("off", es[0].isIntersecting)).observe($("book"));
 
 /* ----- boot ----- */
 (async () => {
