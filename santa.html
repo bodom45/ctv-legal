@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Santa Sessions — Creative Music Television</title>
+<meta name="description" content="Santa photos and a 15-second reel, shot by a film crew. Book a time, skip the line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column of bands on the CTV ink ground. The hero pairs the pitch with a 9:16
+   viewfinder (the product is a reel, so the page is framed like one). Booking is a three-step
+   panel: day, time, details. */
+:root{
+  color-scheme:dark;
+  --ink:#0B0B0E; --raised:#17171D; --raised-2:#1E1E25; --line:#2A2A33;
+  --text:#E8E6E0; --muted:#A6A296; --white:#FFFFFF;
+  --coral:#F26B41; --peach:#EBB489; --mint:#9FE7C6;
+  --grad:linear-gradient(96deg,#F26B41 0%,#EBB489 50%,#9FE7C6 100%);
+  --display:"Archivo","Arial Narrow",Helvetica,Arial,sans-serif;
+  --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--text);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;display:block}
+a{color:var(--mint)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:4px}
+.inner{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.band{padding-block:64px;border-top:1px solid var(--line)}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;color:var(--white)}
+h2{font-size:clamp(26px,4vw,38px);font-weight:800;font-stretch:112%;letter-spacing:-.01em;line-height:1.1}
+h3{font-size:19px;font-weight:700}
+.lede{color:var(--muted);max-width:60ch;margin:12px 0 0}
+.label{font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:20px}
+.brand{font:800 13px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;text-decoration:none;
+  font:700 16px/1 var(--display);padding:16px 26px;border-radius:999px;background:var(--grad);color:var(--ink)}
+.btn:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.btn.small{padding:11px 18px;font-size:14px}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+
+/* hero */
+.hero{padding-block:32px 72px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:center}
+.bar{height:4px;width:120px;background:var(--grad);border-radius:2px;margin:0 0 26px}
+h1{font-size:clamp(40px,7.4vw,84px);font-weight:900;font-stretch:125%;line-height:.96;letter-spacing:-.02em}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{font-size:19px;color:var(--text);max-width:46ch;margin:24px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 30px;padding:0;list-style:none}
+.facts li{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;color:var(--text)}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.cta-row span{color:var(--muted);font-size:14px}
+
+/* viewfinder */
+.finder{position:relative;aspect-ratio:9/16;width:100%;max-width:330px;margin-inline:auto;border-radius:22px;overflow:hidden;
+  background:radial-gradient(120% 80% at 20% 0%,rgba(242,107,65,.34),transparent 60%),radial-gradient(110% 80% at 100% 100%,rgba(159,231,198,.26),transparent 60%),var(--raised)}
+.finder video,.finder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.finder .hud{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.hud-row{display:flex;justify-content:space-between;align-items:center;font:600 12px/1 var(--mono);letter-spacing:.08em;color:var(--white)}
+.rec{display:inline-flex;align-items:center;gap:7px}
+.rec i{width:9px;height:9px;border-radius:50%;background:var(--coral);animation:blink 1.4s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.25}}
+.finder::before,.finder::after{content:"";position:absolute;width:26px;height:26px;border:2px solid rgba(255,255,255,.7);z-index:1;pointer-events:none}
+.finder::before{top:44px;left:18px;border-right:0;border-bottom:0}
+.finder::after{bottom:44px;right:18px;border-left:0;border-top:0}
+.shots{position:absolute;inset:86px 28px 86px;display:flex;flex-direction:column;justify-content:center;gap:14px;margin:0;padding:0;list-style:none}
+.shots li{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:baseline;border-top:1px solid rgba(255,255,255,.16);padding-top:12px}
+.shots time{font:600 12px/1 var(--mono);color:var(--mint)}
+.shots b{font:700 17px/1.2 var(--display);color:var(--white)}
+.shots span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+
+/* packages */
+.pk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.pk{background:var(--raised);border:1px solid var(--line);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:14px}
+.pk.pick{border-color:transparent;background:linear-gradient(var(--raised),var(--raised)) padding-box,var(--grad) border-box;border:1px solid transparent}
+.pk .price{font:900 44px/1 var(--display);font-stretch:112%;color:var(--white);font-variant-numeric:tabular-nums}
+.pk .price small{font:500 14px/1 var(--body);color:var(--muted);margin-left:6px}
+.pk ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;color:var(--text);font-size:15px;flex:1}
+.pk li{padding-left:18px;position:relative}
+.pk li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:2px;background:var(--mint)}
+.tag{align-self:flex-start;font:700 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--mint);border-radius:999px;padding:6px 10px}
+
+/* examples */
+.ex-strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:32px;padding-bottom:8px}
+.ex-strip>*{flex:0 0 min(62vw,240px);aspect-ratio:9/16;border-radius:var(--r);overflow:hidden;background:var(--raised);scroll-snap-align:start;position:relative}
+.ex-strip video,.ex-strip img{width:100%;height:100%;object-fit:cover}
+
+/* booking */
+.book{background:var(--raised);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,36px);margin-top:32px;display:flex;flex-direction:column;gap:30px}
+.step-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.days{display:flex;flex-wrap:wrap;gap:10px}
+.day{background:var(--ink);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 16px;cursor:pointer;text-align:left;font:inherit;min-width:118px}
+.day b{display:block;font:700 17px/1.2 var(--display);color:var(--white)}
+.day span{font-size:13px;color:var(--muted)}
+.day[aria-pressed="true"],.slot[aria-pressed="true"],.opt[aria-pressed="true"]{border-color:transparent;background:linear-gradient(var(--raised-2),var(--raised-2)) padding-box,var(--grad) border-box}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.slot{background:var(--ink);border:1px solid var(--line);color:var(--white);border-radius:10px;padding:11px 6px;cursor:pointer;font:600 14px/1 var(--body);font-variant-numeric:tabular-nums}
+.slot[disabled]{color:#5d5b55;text-decoration:line-through;cursor:not-allowed;background:none}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opt{background:var(--ink);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:14px;cursor:pointer;text-align:left;font:inherit}
+.opt b{display:block;font:700 16px/1.2 var(--display);color:var(--white)}
+.opt span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.wide{grid-column:1/-1}
+.field label{font-size:13px;color:var(--muted)}
+input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;background:var(--ink);border:1px solid var(--line);color:var(--white);border-radius:10px;padding:13px 14px;font:16px/1.3 var(--body)}
+textarea{min-height:72px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text)}
+.check input{margin-top:3px;width:18px;height:18px;accent-color:var(--mint);flex:none}
+.checks{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--line);padding-top:22px}
+.sum p{margin:0;color:var(--muted);font-size:15px}
+.sum p b{color:var(--white);font-weight:600}
+.msg{margin:0;font-size:14px;color:var(--peach)}
+.note{background:var(--raised-2);border-left:3px solid var(--coral);padding:12px 16px;border-radius:0 8px 8px 0;font-size:14px;margin-top:20px}
+.ticket{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding-block:20px}
+.ticket .big{font:900 clamp(28px,5vw,44px)/1.05 var(--display);font-stretch:112%;color:var(--white)}
+.ticket dl{display:grid;grid-template-columns:auto auto;gap:6px 18px;margin:10px 0;text-align:left;font-size:15px}
+.ticket dt{color:var(--muted)} .ticket dd{margin:0;color:var(--white)}
+
+/* details */
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:32px}
+.qa p{margin:8px 0 0;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:28px 48px;color:var(--muted);font-size:14px}
+
+@media (max-width:820px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .pk-grid,.opts,.qa{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+  .band{padding-block:48px}
+  .sum .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.rec i{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="inner top">
+  <a class="brand" href="https://creativemusictelevision.com">Creative Music Television</a>
+  <a class="btn small" href="#book">Book a time</a>
+</header>
+
+<main>
+<section class="hero">
+  <div class="inner hero-grid">
+    <div>
+      <div class="bar"></div>
+      <h1 id="headline">Santa photos. <em>Plus a 15-second reel.</em></h1>
+      <p class="sub" id="subline">Meet Santa at the gallery and leave with photos and a short video with music, shot and edited by a film crew and ready to post.</p>
+      <ul class="facts" id="facts"></ul>
+      <div class="cta-row">
+        <a class="btn" href="#book">Book a time</a>
+        <span>10-minute private sessions. No line.</span>
+      </div>
+    </div>
+    <div class="finder" id="finder" aria-label="What goes in the 15-second reel">
+      <ol class="shots" id="shots">
+        <li><time>0:00</time><div><b>The walk-in</b><span>Your kid spots Santa</span></div></li>
+        <li><time>0:04</time><div><b>The list</b><span>What they asked for, on mic</span></div></li>
+        <li><time>0:09</time><div><b>The photo</b><span>Whole family in frame</span></div></li>
+        <li><time>0:13</time><div><b>The wave</b><span>Cut to music, done</span></div></li>
+      </ol>
+      <div class="hud">
+        <div class="hud-row"><span class="rec"><i></i>REC</span><span>9:16</span></div>
+        <div class="hud-row"><span>REEL</span><span>00:15</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="packages">
+  <div class="inner">
+    <span class="label">Packages</span>
+    <h2>Pick what you take home</h2>
+    <div class="pk-grid" id="pk-grid"></div>
+  </div>
+</section>
+
+<section class="band" id="examples" hidden>
+  <div class="inner">
+    <span class="label">Shot at the gallery</span>
+    <h2>What yours will look like</h2>
+    <div class="ex-strip" id="ex-strip"></div>
+  </div>
+</section>
+
+<section class="band" id="book">
+  <div class="inner">
+    <span class="label">Booking</span>
+    <h2>Book your time with Santa</h2>
+    <p class="lede">Each family gets a private 10-minute session. Pick a day and a time and it is held for you.</p>
+    <div class="note" id="preview-note" hidden>Preview mode: bookings made here are not saved yet.</div>
+
+    <form class="book" id="book-form" novalidate>
+      <div>
+        <div class="step-h"><h3>Day</h3></div>
+        <div class="days" id="days"><p class="msg">Loading times…</p></div>
+      </div>
+      <div>
+        <div class="step-h"><h3>Time</h3><span class="label" id="left"></span></div>
+        <div class="slots" id="slots"></div>
+      </div>
+      <div>
+        <div class="step-h"><h3>Package</h3></div>
+        <div class="opts" id="opts"></div>
+      </div>
+      <div>
+        <div class="step-h"><h3>Your details</h3></div>
+        <div class="fields">
+          <div class="field"><label for="f-name">Parent or guardian name</label><input id="f-name" type="text" autocomplete="name" maxlength="80" required></div>
+          <div class="field"><label for="f-phone">Mobile number</label><input id="f-phone" type="tel" autocomplete="tel" maxlength="24" required></div>
+          <div class="field"><label for="f-email">Email (we send your photos and reel here)</label><input id="f-email" type="email" autocomplete="email" maxlength="120" required></div>
+          <div class="field"><label for="f-kids">Kids in the session</label>
+            <select id="f-kids"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+          <div class="field wide"><label for="f-notes">Anything Santa should know? (optional)</label><textarea id="f-notes" maxlength="300" placeholder="Names, ages, what they're hoping for"></textarea></div>
+        </div>
+        <div class="checks">
+          <label class="check"><input id="f-release" type="checkbox" required><span>I am the parent or guardian and I agree to my family being photographed and filmed for our own photos and reel.</span></label>
+          <label class="check"><input id="f-share" type="checkbox"><span>Optional: Creative Music Television may post our reel on its own channels.</span></label>
+        </div>
+      </div>
+      <div class="sum">
+        <div>
+          <p id="sum-text">Pick a day and a time to continue.</p>
+          <p class="msg" id="msg" role="alert"></p>
+        </div>
+        <button class="btn" id="submit" type="submit" disabled>Reserve my time</button>
+      </div>
+    </form>
+
+    <div class="book ticket" id="ticket" hidden>
+      <span class="label">You're booked</span>
+      <div class="big" id="t-when"></div>
+      <dl>
+        <dt>Name</dt><dd id="t-name"></dd>
+        <dt>Package</dt><dd id="t-pkg"></dd>
+        <dt>Where</dt><dd id="t-where"></dd>
+      </dl>
+      <p id="t-pay" style="margin:0;color:var(--muted);max-width:44ch"></p>
+      <a class="btn" id="t-paylink" hidden target="_blank" rel="noopener">Pay now</a>
+      <p style="margin:0;color:var(--muted);font-size:14px">Screenshot this page. Please arrive 5 minutes early.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="inner">
+    <span class="label">Good to know</span>
+    <h2>Before you come</h2>
+    <div class="qa">
+      <div><h3>Where is it?</h3><p id="q-where"></p></div>
+      <div><h3>When do we get our photos and reel?</h3><p>Photos and your reel are emailed within 24 hours, sized for Instagram, TikTok and Facebook.</p></div>
+      <div><h3>What should we wear?</h3><p>Whatever you like. Matching pajamas, Sunday best and school clothes all look great on camera. Avoid tiny stripes, which shimmer on video.</p></div>
+      <div><h3>What if we need to change our time?</h3><p id="q-change">Reply to your confirmation or message us and we will move you to any open time.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="inner">© 2026 Creative Music Television · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a><br>
+  We use your booking details only to run your session and deliver your photos and reel.</div>
+</footer>
+
+<script>
+/* ---------- Everything you would normally change lives in CONFIG ---------- */
+const CONFIG = {
+  // Booking backend. Leave both empty to run in preview mode (nothing is saved).
+  supabaseUrl: "",
+  supabaseKey: "",
+
+  timeZone: "America/Chicago",
+  venue: { name: "the gallery", address: "" },
+  contact: "",                       // phone, email or @handle shown for changes
+
+  packages: [
+    { id: "photos",  name: "Photos",         price: 30,  items: ["5 edited digital photos", "Emailed within 24 hours"] },
+    { id: "reel",    name: "Photos + Reel",  price: 60,  items: ["5 edited digital photos", "15-second vertical reel with music", "Ready to post on Instagram and TikTok"], pick: true },
+    { id: "premium", name: "Premium",        price: 100, items: ["10 edited digital photos", "30-second reel with music", "Personal video message from Santa to your kid"] }
+  ],
+  // Optional payment links per package id (Square, Stripe, etc). Empty = pay at the session.
+  payLinks: {},
+
+  // Sample work. Drop files in santa-media/ and list them here; the first video also plays in the hero frame.
+  // { type: "video", src: "santa-media/reel-1.mp4", poster: "santa-media/reel-1.jpg" } or { type: "image", src: "santa-media/photo-1.jpg", alt: "..." }
+  examples: [],
+
+  // Used only in preview mode. Live days and times come from the database.
+  preview: { days: ["2026-12-12", "2026-12-13", "2026-12-19", "2026-12-20"], startHour: 12, endHour: 16, slotMinutes: 10 }
+};
+/* -------------------------------------------------------------------------- */
+
+const $ = id => document.getElementById(id);
+const live = !!(CONFIG.supabaseUrl && CONFIG.supabaseKey);
+const tz = live ? CONFIG.timeZone : undefined;   // preview times are built in the browser's own zone
+const fmtKey  = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" });
+const fmtDow  = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "long" });
+const fmtDate = new Intl.DateTimeFormat("en-US", { timeZone: tz, month: "short", day: "numeric" });
+const fmtTime = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+let slots = [];            // [{ iso, date: Date, taken }]
+let state = { day: null, slot: null, pkg: (CONFIG.packages.find(p => p.pick) || CONFIG.packages[0]).id };
+
+/* ----- data ----- */
+async function rpc(name, body) {
+  const r = await fetch(CONFIG.supabaseUrl + "/rest/v1/rpc/" + name, {
+    method: "POST",
+    headers: { apikey: CONFIG.supabaseKey, Authorization: "Bearer " + CONFIG.supabaseKey, "Content-Type": "application/json" },
+    body: JSON.stringify(body || {})
+  });
+  if (!r.ok) throw new Error("Request failed (" + r.status + ")");
+  return r.json();
+}
+function previewTaken() { try { return JSON.parse(localStorage.getItem("santa-preview") || "[]"); } catch (e) { return []; } }
+async function loadSlots() {
+  if (live) {
+    const rows = await rpc("santa_list_slots");
+    slots = rows.map(r => ({ iso: r.slot_start, date: new Date(r.slot_start), taken: r.taken }));
+  } else {
+    const p = CONFIG.preview, taken = previewTaken(); slots = [];
+    for (const d of p.days) for (let m = p.startHour * 60; m < p.endHour * 60; m += p.slotMinutes) {
+      const date = new Date(d + "T" + String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0") + ":00");
+      if (date > new Date()) slots.push({ iso: date.toISOString(), date, taken: taken.includes(date.toISOString()) });
+    }
+  }
+}
+async function book(payload) {
+  if (live) return rpc("santa_book", payload);
+  const taken = previewTaken();
+  if (taken.includes(payload.p_slot)) return { ok: false, reason: "taken" };
+  try { localStorage.setItem("santa-preview", JSON.stringify(taken.concat(payload.p_slot))); } catch (e) {}
+  return { ok: true };
+}
+
+/* ----- render ----- */
+const dayKey = s => fmtKey.format(s.date);
+function renderStatic() {
+  const days = [...new Set(slots.map(dayKey))];
+  const first = slots[0], last = slots[slots.length - 1];
+  const facts = $("facts"); facts.replaceChildren();
+  if (first) facts.append(el("li", null, days.length + (days.length === 1 ? " day" : " days") + ": " + fmtDate.format(first.date) + (days.length > 1 ? " to " + fmtDate.format(last.date) : "")));
+  facts.append(el("li", null, "At " + CONFIG.venue.name));
+  facts.append(el("li", null, "From $" + Math.min(...CONFIG.packages.map(p => p.price))));
+
+  const grid = $("pk-grid"); grid.replaceChildren();
+  for (const p of CONFIG.packages) {
+    const card = el("div", "pk" + (p.pick ? " pick" : ""));
+    if (p.pick) card.append(el("span", "tag", "Most booked"));
+    card.append(el("h3", null, p.name));
+    const price = el("div", "price", "$" + p.price); price.append(el("small", null, "per family")); card.append(price);
+    const ul = el("ul"); p.items.forEach(i => ul.append(el("li", null, i))); card.append(ul);
+    const b = el("a", "btn small" + (p.pick ? "" : " ghost"), "Book " + p.name); b.href = "#book";
+    b.addEventListener("click", () => { state.pkg = p.id; renderBooking(); });
+    card.append(b); grid.append(card);
+  }
+
+  const where = CONFIG.venue.address ? CONFIG.venue.name + ", " + CONFIG.venue.address : CONFIG.venue.name;
+  $("q-where").textContent = "Sessions are at " + where + ". Please arrive 5 minutes before your time.";
+  if (CONFIG.contact) $("q-change").textContent = "Message us at " + CONFIG.contact + " and we will move you to any open time.";
+
+  const media = x => {
+    if (x.type === "video") { const v = el("video"); v.src = x.src; if (x.poster) v.poster = x.poster; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = "metadata"; return v; }
+    const i = el("img"); i.src = x.src; i.alt = x.alt || "Family photo with Santa"; i.loading = "lazy"; return i;
+  };
+  if (CONFIG.examples.length) {
+    $("examples").hidden = false;
+    const strip = $("ex-strip"); strip.replaceChildren();
+    CONFIG.examples.forEach(x => { const d = el("div"); d.append(media(x)); strip.append(d); });
+    const hero = CONFIG.examples.find(x => x.type === "video") || CONFIG.examples[0];
+    $("shots").hidden = true; $("finder").prepend(media(hero));
+  }
+  $("preview-note").hidden = live;
+}
+
+function renderBooking() {
+  const days = [...new Set(slots.map(dayKey))];
+  const daysEl = $("days"); daysEl.replaceChildren();
+  if (!days.length) { daysEl.append(el("p", "msg", "No open times right now. Check back soon.")); }
+  if (!state.day || !days.includes(state.day)) state.day = days.find(d => slots.some(s => dayKey(s) === d && !s.taken)) || days[0] || null;
+  for (const d of days) {
+    const list = slots.filter(s => dayKey(s) === d), open = list.filter(s => !s.taken).length;
+    const b = el("button", "day"); b.type = "button"; b.setAttribute("aria-pressed", String(d === state.day));
+    b.append(el("b", null, fmtDow.format(list[0].date)), el("span", null, fmtDate.format(list[0].date) + " · " + (open ? open + " open" : "full")));
+    b.addEventListener("click", () => { state.day = d; state.slot = null; renderBooking(); });
+    daysEl.append(b);
+  }
+  const slotsEl = $("slots"); slotsEl.replaceChildren();
+  const today = slots.filter(s => dayKey(s) === state.day);
+  $("left").textContent = today.length ? today.filter(s => !s.taken).length + " of " + today.length + " open" : "";
+  for (const s of today) {
+    const b = el("button", "slot", fmtTime.format(s.date)); b.type = "button"; b.disabled = s.taken;
+    if (s.taken) b.setAttribute("aria-label", fmtTime.format(s.date) + ", taken");
+    b.setAttribute("aria-pressed", String(s.iso === state.slot));
+    b.addEventListener("click", () => { state.slot = s.iso; $("msg").textContent = ""; renderBooking(); });
+    slotsEl.append(b);
+  }
+  const opts = $("opts"); opts.replaceChildren();
+  for (const p of CONFIG.packages) {
+    const b = el("button", "opt"); b.type = "button"; b.setAttribute("aria-pressed", String(p.id === state.pkg));
+    b.append(el("b", null, p.name), el("span", null, "$" + p.price));
+    b.addEventListener("click", () => { state.pkg = p.id; renderBooking(); });
+    opts.append(b);
+  }
+  const s = slots.find(x => x.iso === state.slot), p = CONFIG.packages.find(x => x.id === state.pkg);
+  const sum = $("sum-text"); sum.replaceChildren();
+  if (s) { sum.append(el("b", null, whenText(s.date)), document.createTextNode(" · " + p.name + " · $" + p.price)); }
+  else sum.textContent = "Pick a day and a time to continue.";
+  $("submit").disabled = !s;
+}
+const whenText = d => fmtDow.format(d) + ", " + fmtDate.format(d) + " at " + fmtTime.format(d);
+
+/* ----- submit ----- */
+$("book-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("msg"), btn = $("submit");
+  const name = $("f-name").value.trim(), phone = $("f-phone").value.trim(), email = $("f-email").value.trim();
+  if (!state.slot) return;
+  if (name.length < 2) { msg.textContent = "Add your name."; $("f-name").focus(); return; }
+  if (phone.replace(/\D/g, "").length < 10) { msg.textContent = "Add a mobile number with area code."; $("f-phone").focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Add a valid email so we can send your photos."; $("f-email").focus(); return; }
+  if (!$("f-release").checked) { msg.textContent = "Tick the photo and video agreement to continue."; $("f-release").focus(); return; }
+  btn.disabled = true; btn.textContent = "Reserving…"; msg.textContent = "";
+  const slot = slots.find(x => x.iso === state.slot), pkg = CONFIG.packages.find(x => x.id === state.pkg);
+  try {
+    const res = await book({ p_slot: state.slot, p_package: pkg.id, p_name: name, p_phone: phone, p_email: email,
+      p_kids: Number($("f-kids").value), p_share_ok: $("f-share").checked, p_notes: $("f-notes").value.trim() });
+    if (res && res.ok) return showTicket(slot, pkg, name);
+    state.slot = null;
+    msg.textContent = res && res.reason === "taken" ? "That time was just taken. Pick another one."
+      : res && res.reason === "limit" ? "You already have two bookings under this email or phone. Message us to add more."
+      : "That did not go through. Check your details and try again.";
+    await loadSlots();
+  } catch (err) {
+    msg.textContent = "We could not reach the booking system. Check your connection and try again.";
+  }
+  btn.textContent = "Reserve my time"; renderBooking();
+});
+function showTicket(slot, pkg, name) {
+  $("book-form").hidden = true; $("ticket").hidden = false;
+  $("t-when").textContent = whenText(slot.date);
+  $("t-name").textContent = name;
+  $("t-pkg").textContent = pkg.name + " · $" + pkg.price;
+  $("t-where").textContent = CONFIG.venue.address ? CONFIG.venue.name + ", " + CONFIG.venue.address : CONFIG.venue.name;
+  const link = CONFIG.payLinks[pkg.id];
+  if (link && /^https:\/\//.test(link)) { $("t-pay").textContent = "Pay now to lock in your time."; $("t-paylink").href = link; $("t-paylink").hidden = false; }
+  else $("t-pay").textContent = "Pay $" + pkg.price + " at your session. We take card and cash.";
+  $("ticket").scrollIntoView({ block: "center" });
+}
+
+/* ----- boot ----- */
+(async () => {
+  try { await loadSlots(); }
+  catch (e) { $("days").replaceChildren(el("p", "msg", "We could not load times. Refresh the page to try again.")); renderStatic(); return; }
+  renderStatic(); renderBooking();
+})();
+</script>
+</body>
+</html>
